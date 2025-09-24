@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glass Heroes - จองคิวออนไลน์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; }
+        .step-active { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+        .step-completed { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .step-inactive { background: #6b7280; }
+        .service-card:hover { transform: translateY(-4px); }
+        .branch-card:hover { transform: translateY(-2px); }
+        .time-slot:hover { transform: scale(1.05); }
+        .time-slot.available { background: linear-gradient(135deg, #f3f4f6, #e5e7eb); }
+        .time-slot.unavailable { background: #fca5a5; opacity: 0.6; }
+        .time-slot.selected { background: linear-gradient(135deg, #dc2626, #b91c1c); color: white; }
+        .damage-position:hover { transform: scale(1.02); }
+        .damage-position.selected { border-color: #dc2626; background-color: #fef2f2; }
+        .car-diagram { width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .service-card:hover { transform: none; }
+            .branch-card:hover { transform: none; }
+            .time-slot:hover { transform: none; }
+            .damage-position:hover { transform: none; }
+            
+            /* Touch-friendly interactions */
+            .service-card:active { transform: scale(0.98); }
+            .time-slot:active { transform: scale(0.95); }
+            .damage-position:active { transform: scale(0.98); }
+            
+            /* Better spacing for mobile */
+            .mobile-padding { padding-left: 1rem; padding-right: 1rem; }
+            .mobile-text-sm { font-size: 0.875rem; }
+            .mobile-grid-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+            .mobile-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            
+            /* Sticky navigation for mobile */
+            .mobile-nav-sticky { 
+                position: sticky; 
+                top: 0; 
+                z-index: 40; 
+                background: white; 
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            
+            /* Full width buttons on mobile */
+            .mobile-full-width { width: 100%; }
+            
+            /* Better modal sizing for mobile */
+            .mobile-modal { 
+                margin: 1rem; 
+                max-height: 90vh; 
+                overflow-y: auto; 
+            }
+        }
+        
+        /* Tablet-specific styles */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .tablet-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tablet-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .service-card, .time-slot, .damage-position, button {
+                min-height: 44px; /* Apple's recommended touch target size */
+            }
+            
+            /* Remove hover effects on touch devices */
+            .service-card:hover,
+            .branch-card:hover,
+            .time-slot:hover,
+            .damage-position:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg border-b-4 border-red-600">
+        <div class="max-w-6xl mx-auto px-4 py-4 md:py-6">
+            <div class="flex items-center justify-center">
+                <div class="text-center">
+                    <h1 class="text-2xl md:text-4xl font-bold text-black mb-1 md:mb-2">Glass Heroes</h1>
+                    <p class="text-gray-600 text-sm md:text-lg">ศูนย์บริการกระจกรถยนต์ครบวงจร</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Steps -->
+    <div class="max-w-6xl mx-auto px-4 py-4 md:py-8 mobile-nav-sticky">
+        <div class="flex items-center justify-center mb-4 md:mb-8">
+            <div class="flex items-center space-x-2 md:space-x-4">
+                <div class="step step-active flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-semibold text-sm md:text-base">1</div>
+                <div class="w-8 md:w-16 h-1 bg-gray-300"></div>
+                <div class="step step-inactive flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-semibold text-sm md:text-base">2</div>
+                <div class="w-8 md:w-16 h-1 bg-gray-300"></div>
+                <div class="step step-inactive flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-semibold text-sm md:text-base">3</div>
+                <div class="w-8 md:w-16 h-1 bg-gray-300"></div>
+                <div class="step step-inactive flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-semibold text-sm md:text-base">4</div>
+                <div class="w-8 md:w-16 h-1 bg-gray-300"></div>
+                <div class="step step-inactive flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full text-white font-semibold text-sm md:text-base">5</div>
+            </div>
+        </div>
+        
+        <div class="text-center mb-4 md:mb-8">
+            <div class="hidden md:flex justify-center space-x-8 text-sm text-gray-600">
+                <span class="font-semibold text-red-600">เลือกบริการ</span>
+                <span>เลือกสาขา</span>
+                <span>เลือกวันเวลา</span>
+                <span>กรอกข้อมูล</span>
+                <span>ยืนยันการจอง</span>
+            </div>
+            <!-- Mobile step labels -->
+            <div class="md:hidden">
+                <div class="text-sm font-semibold text-red-600" id="currentStepLabel">เลือกบริการ</div>
+                <div class="text-xs text-gray-500 mt-1">ขั้นตอนที่ <span id="currentStepNumber">1</span> จาก 5</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-6xl mx-auto px-4 pb-8">
+        <!-- Step 1: Service Selection -->
+        <div id="step1" class="step-content">
+            <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8 mb-8 mx-4 md:mx-0">
+                <h2 class="text-xl md:text-3xl font-bold text-center text-black mb-4 md:mb-8">เลือกบริการที่ต้องการ</h2>
+                <p class="text-center text-gray-600 mb-6 md:mb-8 text-sm md:text-base">สามารถเลือกได้หลายบริการ</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="service-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border-2 border-gray-200 cursor-pointer transition-all duration-300 text-center" data-service="repair">
+                        <div class="w-12 h-12 md:w-16 md:h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                            <span class="text-white text-xl md:text-2xl">🔧</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-semibold text-black mb-2 md:mb-3">ซ่อมกระจกรถยนต์</h3>
+                        <span class="text-xs md:text-sm text-red-600 font-semibold">(Repair)</span>
+                        <p class="text-gray-600 text-xs md:text-sm mt-2 md:mt-3">ซ่อมรอยแตก รอยร้าว ด้วยเทคนิคพิเศษ ไม่ต้องเปลี่ยนทั้งบาน ประหยัดค่าใช้จ่าย</p>
+                    </div>
+
+                    <div class="service-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border-2 border-gray-200 cursor-pointer transition-all duration-300 text-center" data-service="replace">
+                        <div class="w-12 h-12 md:w-16 md:h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                            <span class="text-white text-xl md:text-2xl">🔄</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-semibold text-black mb-2 md:mb-3">เปลี่ยนกระจกรถยนต์</h3>
+                        <span class="text-xs md:text-sm text-red-600 font-semibold">(Replace)</span>
+                        <p class="text-gray-600 text-xs md:text-sm mt-2 md:mt-3">เปลี่ยนกระจกใหม่ คุณภาพสูง ทั้งกระจกหน้า หลัง และข้าง พร้อมการติดตั้งมาตรฐาน</p>
+                    </div>
+
+                    <div class="service-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border-2 border-gray-200 cursor-pointer transition-all duration-300 text-center" data-service="recalibrate">
+                        <div class="w-12 h-12 md:w-16 md:h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                            <span class="text-white text-xl md:text-2xl">⚙️</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-semibold text-black mb-2 md:mb-3">ปรับเทียบระบบ ADAS</h3>
+                        <span class="text-xs md:text-sm text-red-600 font-semibold">(Recalibrate)</span>
+                        <p class="text-gray-600 text-xs md:text-sm mt-2 md:mt-3">ปรับเทียบระบบช่วยเหลือผู้ขับขี่ หลังเปลี่ยนกระจกหน้า เพื่อความปลอดภัยสูงสุด</p>
+                    </div>
+
+                    <div class="service-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border-2 border-gray-200 cursor-pointer transition-all duration-300 text-center" data-service="film">
+                        <div class="w-12 h-12 md:w-16 md:h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                            <span class="text-white text-xl md:text-2xl">🎬</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-semibold text-black mb-2 md:mb-3">ติดตั้งฟิล์มกรองแสง</h3>
+                        <span class="text-xs md:text-sm text-red-600 font-semibold">(Film)</span>
+                        <p class="text-gray-600 text-xs md:text-sm mt-2 md:mt-3">ติดตั้งฟิล์มกรองแสงคุณภาพสูง ลดความร้อน ป้องกัน UV และเพิ่มความเป็นส่วนตัว</p>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6 md:mt-8">
+                    <button id="nextStep1" class="w-full md:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-8 py-3 rounded-full font-semibold text-base md:text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Branch Selection -->
+        <div id="step2" class="step-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8 mb-8 mx-4 md:mx-0">
+                <h2 class="text-xl md:text-3xl font-bold text-center text-black mb-6 md:mb-8">เลือกสาขาที่เข้ารับบริการ</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <div>
+                        <label class="block text-base md:text-lg font-semibold text-gray-700 mb-3 md:mb-4">เลือกสาขา</label>
+                        <select id="branchSelect" class="w-full p-3 md:p-4 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base md:text-lg">
+                            <option value="">เลือกสาขาที่ต้องการ</option>
+                            <option value="ramintra">สำนักงานใหญ่ รามอินทรา กม.4</option>
+                            <option value="srinakarin">สาขาศรีนครินทร์</option>
+                            <option value="ratchapruek">สาขาราชพฤกษ์</option>
+                            <option value="rattanathibet">สาขารัตนาธิเบศร์</option>
+                            <option value="minburi">สาขามีนบุรี-หนองจอก</option>
+                            <option value="rama2">สาขาพระราม 2</option>
+                            <option value="klongluang">สาขาคลองหลวง-ตลาดไท</option>
+                            <option value="bangsaen">สาขาบางแสน-ชลบุรี</option>
+                            <option value="rangsit">สาขารังสิต-ธัญบุรี คลอง7</option>
+                        </select>
+                        
+                        <div id="branchInfo" class="mt-4 md:mt-6 p-3 md:p-4 bg-gray-50 rounded-lg hidden">
+                            <h4 class="font-semibold text-black mb-2 text-sm md:text-base">ข้อมูลสาขา</h4>
+                            <div id="branchDetails" class="text-gray-600 space-y-1 text-xs md:text-sm">
+                                <!-- Branch details will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-base md:text-lg font-semibold text-gray-700 mb-3 md:mb-4">ตำแหน่งสาขา</label>
+                        <div id="mapPreview" class="w-full h-48 md:h-80 bg-gray-100 rounded-lg border-2 border-gray-300 flex items-center justify-center">
+                            <div class="text-center text-gray-500">
+                                <div class="text-2xl md:text-4xl mb-2">📍</div>
+                                <p class="text-sm md:text-base">เลือกสาขาเพื่อดูตำแหน่ง</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6 md:mt-8 space-y-3 md:space-y-0 md:space-x-4">
+                    <button id="backStep2" class="w-full md:w-auto bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300">
+                        ย้อนกลับ
+                    </button>
+                    <button id="nextStep2" class="w-full md:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-8 py-3 rounded-full font-semibold text-base md:text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Date & Time Selection -->
+        <div id="step3" class="step-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8 mb-8 mx-4 md:mx-0">
+                <h2 class="text-xl md:text-3xl font-bold text-center text-black mb-6 md:mb-8">เลือกวันที่และเวลา</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-semibold mb-3 md:mb-4">เลือกวันที่</h3>
+                        <div class="bg-gray-50 rounded-lg p-3 md:p-4">
+                            <div class="flex items-center justify-between mb-3 md:mb-4">
+                                <button id="prevMonth" class="p-2 hover:bg-gray-200 rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center">
+                                    <span class="text-lg md:text-xl">‹</span>
+                                </button>
+                                <h4 id="currentMonth" class="text-base md:text-lg font-semibold">กันยายน 2025</h4>
+                                <button id="nextMonth" class="p-2 hover:bg-gray-200 rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center">
+                                    <span class="text-lg md:text-xl">›</span>
+                                </button>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-1 mb-2">
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">อา</div>
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">จ</div>
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">อ</div>
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">พ</div>
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">พฤ</div>
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">ศ</div>
+                                <div class="text-center text-xs md:text-sm font-semibold text-gray-600 p-1 md:p-2">ส</div>
+                            </div>
+                            
+                            <div id="calendarDays" class="grid grid-cols-7 gap-1">
+                                <!-- Calendar days will be generated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg md:text-xl font-semibold mb-3 md:mb-4">เลือกเวลา</h3>
+                        <div id="timeSlots" class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            <div class="text-center text-gray-400 col-span-2 md:col-span-3 p-6 md:p-8">
+                                <div class="text-2xl md:text-4xl mb-2">🕐</div>
+                                <p class="text-sm md:text-base">กรุณาเลือกวันที่ก่อน</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6 md:mt-8 space-y-3 md:space-y-0 md:space-x-4">
+                    <button id="backStep3" class="w-full md:w-auto bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300">
+                        ย้อนกลับ
+                    </button>
+                    <button id="nextStep3" class="w-full md:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-8 py-3 rounded-full font-semibold text-base md:text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Customer Information -->
+        <div id="step4" class="step-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8 mb-8 mx-4 md:mx-0">
+                <h2 class="text-xl md:text-3xl font-bold text-center text-black mb-6 md:mb-8">กรอกข้อมูลของท่าน</h2>
+                
+                <form id="customerForm" class="space-y-4 md:space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">ชื่อ-นามสกุล <span class="text-red-600">*</span></label>
+                            <input type="text" id="fullName" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">เบอร์โทรศัพท์ <span class="text-red-600">*</span></label>
+                            <input type="tel" id="phone" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                            <input type="email" id="email" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Line ID</label>
+                            <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">
+                                <input type="text" id="lineId" class="flex-1 p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                                <button type="button" id="showQR" class="bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-lg font-semibold text-sm md:text-base min-h-[44px]">QR Code</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">ยี่ห้อรถยนต์ <span class="text-red-600">*</span></label>
+                            <select id="carBrand" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                                <option value="">เลือกยี่ห้อรถยนต์</option>
+                                <option value="Toyota">Toyota</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Mazda">Mazda</option>
+                                <option value="Nissan">Nissan</option>
+                                <option value="Mitsubishi">Mitsubishi</option>
+                                <option value="Isuzu">Isuzu</option>
+                                <option value="Ford">Ford</option>
+                                <option value="Chevrolet">Chevrolet</option>
+                                <option value="BMW">BMW</option>
+                                <option value="Mercedes-Benz">Mercedes-Benz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">รุ่นรถยนต์ <span class="text-red-600">*</span></label>
+                            <input type="text" id="carModel" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">ปีรถยนต์ <span class="text-red-600">*</span></label>
+                            <select id="carYear" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                                <option value="">เลือกปีรถยนต์</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">หมายเลขทะเบียนรถยนต์ <span class="text-red-600">*</span></label>
+                            <input type="text" id="licensePlate" required class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg md:text-xl font-semibold mb-3 md:mb-4">ประเภทรับบริการ <span class="text-red-600">*</span></h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="serviceType" value="self-pay" class="mr-3" required>
+                                <span class="text-sm md:text-base">ชำระด้วยตนเอง</span>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="serviceType" value="insurance" class="mr-3" required>
+                                <span class="text-sm md:text-base">เคลมประกัน</span>
+                            </label>
+                        </div>
+                        
+                        <div id="insuranceSelect" class="mt-4 hidden">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">เลือกบริษัทประกัน</label>
+                            <select id="insuranceCompany" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none text-base">
+                                <option value="">เลือกบริษัทประกัน</option>
+                                <option value="วิริยะประกันภัย">วิริยะประกันภัย</option>
+                                <option value="กรุงเทพประกันภัย">กรุงเทพประกันภัย</option>
+                                <option value="เมืองไทยประกันภัย">เมืองไทยประกันภัย</option>
+                                <option value="คุ้มภัยโตเกียวมารีนประกันภัย">คุ้มภัยโตเกียวมารีนประกันภัย</option>
+                                <option value="รู้ใจประกันภัย">รู้ใจประกันภัย</option>
+                                <option value="แอกซ่าประกันภัย">แอกซ่าประกันภัย</option>
+                                <option value="LMG Insurance">LMG Insurance</option>
+                                <option value="ทิพยประกันภัย">ทิพยประกันภัย</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="text-center mt-6 md:mt-8 space-y-3 md:space-y-0 md:space-x-4">
+                    <button id="backStep4" class="w-full md:w-auto bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300">
+                        ย้อนกลับ
+                    </button>
+                    <button id="nextStep4" class="w-full md:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-8 py-3 rounded-full font-semibold text-base md:text-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Damage Information -->
+        <div id="step5" class="step-content hidden">
+            <div class="bg-white rounded-2xl shadow-xl p-4 md:p-8 mb-8 mx-4 md:mx-0">
+                <h2 class="text-xl md:text-3xl font-bold text-center text-black mb-6 md:mb-8">ข้อมูลสาเหตุของความเสียหาย</h2>
+                
+                <div class="space-y-6 md:space-y-8">
+                    <div>
+                        <h3 class="text-lg md:text-xl font-semibold mb-3 md:mb-4">สาเหตุของความเสียหาย</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="damageReason" value="รอยหินกระเด็น" class="mr-3">
+                                <span class="text-sm md:text-base">รอยหินกระเด็น</span>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="damageReason" value="การสึกหรอ" class="mr-3">
+                                <span class="text-sm md:text-base">การสึกหรอ</span>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="damageReason" value="การก่อกวน" class="mr-3">
+                                <span class="text-sm md:text-base">การก่อกวน</span>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="damageReason" value="ชนสัตว์ป่า" class="mr-3">
+                                <span class="text-sm md:text-base">ชนสัตว์ป่า</span>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="damageReason" value="ชนกับรถหรือวัตถุ" class="mr-3">
+                                <span class="text-sm md:text-base">ชนกับรถหรือวัตถุ</span>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-red-600 min-h-[44px]">
+                                <input type="radio" name="damageReason" value="อื่นๆ" class="mr-3">
+                                <span class="text-sm md:text-base">อื่นๆ</span>
+                            </label>
+                        </div>
+                        
+                        <div id="otherReason" class="mt-4 hidden">
+                            <textarea id="otherReasonText" placeholder="อธิบายสาเหตุของความเสียหาย" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none h-20 md:h-24 text-base"></textarea>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg md:text-xl font-semibold mb-3 md:mb-4">ตำแหน่งของความเสียหาย (ไม่บังคับ)</h3>
+                        
+                        <!-- Car Diagram -->
+                        <div class="text-center mb-4 md:mb-6">
+                            <svg class="car-diagram" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <!-- Enhanced 3D Gradients -->
+                                    <linearGradient id="carBodyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#e5e7eb;stop-opacity:1" />
+                                        <stop offset="30%" style="stop-color:#f3f4f6;stop-opacity:1" />
+                                        <stop offset="70%" style="stop-color:#d1d5db;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#9ca3af;stop-opacity:1" />
+                                    </linearGradient>
+                                    <linearGradient id="carTopGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#f9fafb;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#e5e7eb;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#d1d5db;stop-opacity:1" />
+                                    </linearGradient>
+                                    <linearGradient id="glassGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#dbeafe;stop-opacity:0.9" />
+                                        <stop offset="30%" style="stop-color:#bfdbfe;stop-opacity:0.7" />
+                                        <stop offset="70%" style="stop-color:#93c5fd;stop-opacity:0.8" />
+                                        <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:0.9" />
+                                    </linearGradient>
+                                    <radialGradient id="wheelGradient" cx="30%" cy="30%" r="80%">
+                                        <stop offset="0%" style="stop-color:#6b7280;stop-opacity:1" />
+                                        <stop offset="60%" style="stop-color:#374151;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#111827;stop-opacity:1" />
+                                    </radialGradient>
+                                    <radialGradient id="rimGradient" cx="20%" cy="20%" r="80%">
+                                        <stop offset="0%" style="stop-color:#f3f4f6;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#d1d5db;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#9ca3af;stop-opacity:1" />
+                                    </radialGradient>
+                                    <linearGradient id="shadowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#000000;stop-opacity:0" />
+                                        <stop offset="50%" style="stop-color:#000000;stop-opacity:0.2" />
+                                        <stop offset="100%" style="stop-color:#000000;stop-opacity:0" />
+                                    </linearGradient>
+                                </defs>
+                                
+                                <!-- Ground Shadow -->
+                                <ellipse cx="300" cy="350" rx="180" ry="25" fill="url(#shadowGradient)"/>
+                                
+                                <!-- Car Body Base (3D Perspective) -->
+                                <path d="M 120 200 L 480 200 L 460 280 L 140 280 Z" fill="url(#carBodyGradient)" stroke="#6b7280" stroke-width="2"/>
+                                
+                                <!-- Car Hood (3D with depth) -->
+                                <path d="M 120 200 L 220 200 L 210 160 L 110 160 Z" fill="url(#carBodyGradient)" stroke="#6b7280" stroke-width="1"/>
+                                <path d="M 110 160 L 210 160 L 200 130 L 100 130 Z" fill="url(#carTopGradient)" stroke="#6b7280" stroke-width="1"/>
+                                
+                                <!-- Car Trunk (3D with depth) -->
+                                <path d="M 380 200 L 480 200 L 490 160 L 390 160 Z" fill="url(#carBodyGradient)" stroke="#6b7280" stroke-width="1"/>
+                                <path d="M 390 160 L 490 160 L 500 130 L 400 130 Z" fill="url(#carTopGradient)" stroke="#6b7280" stroke-width="1"/>
+                                
+                                <!-- Car Roof (3D cabin) -->
+                                <path d="M 210 160 L 390 160 L 380 120 L 220 120 Z" fill="url(#carTopGradient)" stroke="#6b7280" stroke-width="1"/>
+                                <path d="M 220 120 L 380 120 L 370 90 L 230 90 Z" fill="#f9fafb" stroke="#6b7280" stroke-width="1"/>
+                                
+                                <!-- Front Windshield (3D realistic) -->
+                                <path d="M 200 130 L 220 120 L 230 90 L 210 100 Z" fill="url(#glassGradient)" stroke="#1e40af" stroke-width="3" id="front-glass"/>
+                                <path d="M 210 100 L 230 90 L 225 95 L 205 105 Z" fill="#dbeafe" opacity="0.4"/>
+                                
+                                <!-- Rear Windshield (3D realistic) -->
+                                <path d="M 400 130 L 380 120 L 370 90 L 390 100 Z" fill="url(#glassGradient)" stroke="#1e40af" stroke-width="3" id="rear-glass"/>
+                                <path d="M 390 100 L 370 90 L 375 95 L 395 105 Z" fill="#dbeafe" opacity="0.4"/>
+                                
+                                <!-- Left Side Windows (Driver Side) -->
+                                <path d="M 230 90 L 280 90 L 270 120 L 220 120 Z" fill="url(#glassGradient)" stroke="#1e40af" stroke-width="3" id="left-glass"/>
+                                <path d="M 220 120 L 270 120 L 260 160 L 210 160 Z" fill="url(#glassGradient)" stroke="#1e40af" stroke-width="2"/>
+                                
+                                <!-- Right Side Windows (Passenger Side) -->
+                                <path d="M 320 90 L 370 90 L 380 120 L 330 120 Z" fill="url(#glassGradient)" stroke="#1e40af" stroke-width="3" id="right-glass"/>
+                                <path d="M 330 120 L 380 120 L 390 160 L 340 160 Z" fill="url(#glassGradient)" stroke="#1e40af" stroke-width="2"/>
+                                
+                                <!-- Front Left Wheel (3D with realistic details) -->
+                                <ellipse cx="170" cy="295" rx="35" ry="12" fill="#000000" opacity="0.3"/>
+                                <circle cx="170" cy="290" r="30" fill="url(#wheelGradient)" stroke="#111827" stroke-width="3"/>
+                                <circle cx="170" cy="290" r="22" fill="url(#rimGradient)" stroke="#6b7280" stroke-width="2"/>
+                                <circle cx="170" cy="290" r="15" fill="#374151"/>
+                                <circle cx="170" cy="290" r="6" fill="#9ca3af"/>
+                                <!-- Wheel spokes -->
+                                <line x1="170" y1="268" x2="170" y2="312" stroke="#6b7280" stroke-width="2"/>
+                                <line x1="148" y1="290" x2="192" y2="290" stroke="#6b7280" stroke-width="2"/>
+                                <line x1="155" y1="275" x2="185" y2="305" stroke="#6b7280" stroke-width="1.5"/>
+                                <line x1="185" y1="275" x2="155" y2="305" stroke="#6b7280" stroke-width="1.5"/>
+                                
+                                <!-- Front Right Wheel (3D with realistic details) -->
+                                <ellipse cx="430" cy="295" rx="35" ry="12" fill="#000000" opacity="0.3"/>
+                                <circle cx="430" cy="290" r="30" fill="url(#wheelGradient)" stroke="#111827" stroke-width="3"/>
+                                <circle cx="430" cy="290" r="22" fill="url(#rimGradient)" stroke="#6b7280" stroke-width="2"/>
+                                <circle cx="430" cy="290" r="15" fill="#374151"/>
+                                <circle cx="430" cy="290" r="6" fill="#9ca3af"/>
+                                <!-- Wheel spokes -->
+                                <line x1="430" y1="268" x2="430" y2="312" stroke="#6b7280" stroke-width="2"/>
+                                <line x1="408" y1="290" x2="452" y2="290" stroke="#6b7280" stroke-width="2"/>
+                                <line x1="415" y1="275" x2="445" y2="305" stroke="#6b7280" stroke-width="1.5"/>
+                                <line x1="445" y1="275" x2="415" y2="305" stroke="#6b7280" stroke-width="1.5"/>
+                                
+                                <!-- Rear Left Wheel (partially visible, 3D perspective) -->
+                                <ellipse cx="190" cy="295" rx="25" ry="8" fill="#000000" opacity="0.2"/>
+                                <circle cx="190" cy="290" r="20" fill="url(#wheelGradient)" stroke="#111827" stroke-width="2"/>
+                                <circle cx="190" cy="290" r="15" fill="url(#rimGradient)" stroke="#6b7280" stroke-width="1"/>
+                                <circle cx="190" cy="290" r="10" fill="#374151"/>
+                                
+                                <!-- Rear Right Wheel (partially visible, 3D perspective) -->
+                                <ellipse cx="410" cy="295" rx="25" ry="8" fill="#000000" opacity="0.2"/>
+                                <circle cx="410" cy="290" r="20" fill="url(#wheelGradient)" stroke="#111827" stroke-width="2"/>
+                                <circle cx="410" cy="290" r="15" fill="url(#rimGradient)" stroke="#6b7280" stroke-width="1"/>
+                                <circle cx="410" cy="290" r="10" fill="#374151"/>
+                                
+                                <!-- Headlights (3D realistic) -->
+                                <ellipse cx="95" cy="170" rx="15" ry="25" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+                                <ellipse cx="92" cy="167" rx="10" ry="18" fill="#fbbf24" opacity="0.9"/>
+                                <ellipse cx="95" cy="210" rx="15" ry="25" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+                                <ellipse cx="92" cy="207" rx="10" ry="18" fill="#fbbf24" opacity="0.9"/>
+                                
+                                <!-- Taillights (3D realistic) -->
+                                <ellipse cx="505" cy="170" rx="12" ry="20" fill="#fecaca" stroke="#dc2626" stroke-width="3"/>
+                                <ellipse cx="508" cy="167" rx="8" ry="15" fill="#f87171" opacity="0.9"/>
+                                <ellipse cx="505" cy="210" rx="12" ry="20" fill="#fecaca" stroke="#dc2626" stroke-width="3"/>
+                                <ellipse cx="508" cy="207" rx="8" ry="15" fill="#f87171" opacity="0.9"/>
+                                
+                                <!-- Door Lines and Body Details -->
+                                <line x1="250" y1="90" x2="250" y2="280" stroke="#9ca3af" stroke-width="2" opacity="0.7"/>
+                                <line x1="350" y1="90" x2="350" y2="280" stroke="#9ca3af" stroke-width="2" opacity="0.7"/>
+                                <line x1="210" y1="160" x2="390" y2="160" stroke="#9ca3af" stroke-width="1" opacity="0.5"/>
+                                
+                                <!-- Door Handles -->
+                                <ellipse cx="240" cy="220" rx="4" ry="8" fill="#6b7280"/>
+                                <ellipse cx="360" cy="220" rx="4" ry="8" fill="#6b7280"/>
+                                
+                                <!-- Side Mirrors (3D) -->
+                                <ellipse cx="205" cy="140" rx="8" ry="6" fill="#9ca3af" stroke="#6b7280" stroke-width="2"/>
+                                <ellipse cx="395" cy="140" rx="8" ry="6" fill="#9ca3af" stroke="#6b7280" stroke-width="2"/>
+                                
+                                <!-- Front Grille (3D) -->
+                                <rect x="85" y="180" width="20" height="30" fill="#374151" stroke="#111827" stroke-width="2"/>
+                                <line x1="88" y1="185" x2="102" y2="185" stroke="#6b7280" stroke-width="1"/>
+                                <line x1="88" y1="190" x2="102" y2="190" stroke="#6b7280" stroke-width="1"/>
+                                <line x1="88" y1="195" x2="102" y2="195" stroke="#6b7280" stroke-width="1"/>
+                                <line x1="88" y1="200" x2="102" y2="200" stroke="#6b7280" stroke-width="1"/>
+                                <line x1="88" y1="205" x2="102" y2="205" stroke="#6b7280" stroke-width="1"/>
+                                
+                                <!-- Labels -->
+                                <text x="100" y="380" text-anchor="middle" class="text-sm font-bold fill-gray-700">หน้า</text>
+                                <text x="500" y="380" text-anchor="middle" class="text-sm font-bold fill-gray-700">หลัง</text>
+                                <text x="240" y="70" text-anchor="middle" class="text-sm font-bold fill-gray-700">ซ้าย</text>
+                                <text x="360" y="70" text-anchor="middle" class="text-sm font-bold fill-gray-700">ขวา</text>
+                            </svg>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label class="damage-position flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-h-[44px]">
+                                <input type="checkbox" name="damagePosition" value="กระจกหน้ารถ" class="mr-3">
+                                <span class="text-sm md:text-base">กระจกหน้ารถ</span>
+                            </label>
+                            <label class="damage-position flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-h-[44px]">
+                                <input type="checkbox" name="damagePosition" value="กระจกหลังรถ" class="mr-3">
+                                <span class="text-sm md:text-base">กระจกหลังรถ</span>
+                            </label>
+                            <label class="damage-position flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-h-[44px]">
+                                <input type="checkbox" name="damagePosition" value="กระจกด้านคนขับ" class="mr-3">
+                                <span class="text-sm md:text-base">กระจกด้านคนขับ</span>
+                            </label>
+                            <label class="damage-position flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-h-[44px]">
+                                <input type="checkbox" name="damagePosition" value="กระจกด้านผู้โดยสาร" class="mr-3">
+                                <span class="text-sm md:text-base">กระจกด้านผู้โดยสาร</span>
+                            </label>
+                            <label class="damage-position flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-h-[44px]">
+                                <input type="checkbox" name="damagePosition" value="กระจกหลังคา" class="mr-3">
+                                <span class="text-sm md:text-base">กระจกหลังคา</span>
+                            </label>
+                            <label class="damage-position flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-h-[44px]">
+                                <input type="checkbox" name="damagePosition" value="กระจกทุกบาน" class="mr-3">
+                                <span class="text-sm md:text-base">กระจกทุกบาน</span>
+                            </label>
+                        </div>
+
+                        <div class="mt-4 md:mt-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">รายละเอียดเพิ่มเติม</label>
+                            <textarea id="additionalDetails" placeholder="กรอกรายละเอียดเพิ่มเติม..." class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-red-600 focus:outline-none h-20 md:h-24 text-base"></textarea>
+                            
+                            <div class="mt-4">
+                                <label class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-lg cursor-pointer inline-block transition-all duration-300 text-sm md:text-base min-h-[44px] flex items-center">
+                                    📎 แนบไฟล์รูปภาพ
+                                    <input type="file" id="imageUpload" class="hidden" accept="image/*" multiple>
+                                </label>
+                                <div id="imagePreview" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
+                                    <!-- Image previews will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6 md:mt-8 space-y-3 md:space-y-0 md:space-x-4">
+                    <button id="backStep5" class="w-full md:w-auto bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300">
+                        ย้อนกลับ
+                    </button>
+                    <button id="submitBooking" class="w-full md:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-8 py-3 rounded-full font-semibold text-base md:text-lg transition-all duration-300">
+                        จองคิว
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-2xl p-4 md:p-8 max-w-md w-full shadow-2xl mobile-modal max-h-[90vh] overflow-y-auto">
+            <div class="text-center">
+                <div class="w-12 h-12 md:w-16 md:h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                    <span class="text-white text-lg md:text-2xl">✓</span>
+                </div>
+                <h3 class="text-lg md:text-2xl font-bold text-black mb-3 md:mb-4">จองคิวสำเร็จ!</h3>
+                
+                <div id="bookingDetails" class="text-left bg-gray-50 rounded-lg p-3 md:p-4 mb-4 md:mb-6 space-y-1 md:space-y-2 text-sm md:text-base">
+                    <!-- Booking details will be populated by JavaScript -->
+                </div>
+                
+                <p class="text-gray-600 mb-4 md:mb-6 text-sm md:text-base">เจ้าหน้าที่จะโทรติดต่อกลับหาลูกค้าเพื่อยืนยันการจองคิวและแจ้งรายละเอียด ขอบคุณที่ใช้บริการ</p>
+                
+                <button id="closeModal" class="w-full md:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 md:px-8 py-3 rounded-full font-semibold transition-all duration-300 text-sm md:text-base">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-2xl p-4 md:p-8 max-w-sm w-full shadow-2xl mobile-modal">
+            <div class="text-center">
+                <h3 class="text-lg md:text-xl font-bold text-black mb-3 md:mb-4">Line Official Account</h3>
+                <div class="bg-gray-100 p-3 md:p-4 rounded-lg mb-3 md:mb-4">
+                    <div class="w-32 h-32 md:w-48 md:h-48 bg-white mx-auto flex items-center justify-center border-2 border-gray-300">
+                        <span class="text-gray-500 text-sm md:text-base">QR Code</span>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-3 md:mb-4 text-sm md:text-base">สแกน QR Code เพื่อเพิ่มเพื่อน Line Official</p>
+                <button id="closeQRModal" class="w-full md:w-auto bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-full font-semibold transition-all duration-300 text-sm md:text-base">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let selectedServices = [];
+        let selectedBranch = '';
+        let selectedDate = '';
+        let selectedTime = '';
+        let currentStep = 1;
+        let currentMonth = 8; // September (0-based)
+        let currentYear = 2025;
+
+        // Branch data
+        const branchData = {
+            'ramintra': {
+                name: 'สำนักงานใหญ่ รามอินทรา กม.4',
+                address: '123 ถนนรามอินทรา แขวงคันนายาว เขตคันนายาว กรุงเทพฯ 10230',
+                phone: '02-123-4567',
+                hours: 'จันทร์-เสาร์ 08:30-17:00'
+            },
+            'srinakarin': {
+                name: 'สาขาศรีนครินทร์',
+                address: '456 ถนนศรีนครินทร์ แขวงหนองบอน เขตประเวศ กรุงเทพฯ 10250',
+                phone: '02-234-5678',
+                hours: 'จันทร์-เสาร์ 08:30-17:00'
+            },
+            'ratchapruek': {
+                name: 'สาขาราชพฤกษ์',
+                address: '789 ถนนราชพฤกษ์ ตำบลบางกร่าง อำเภอเมือง นนทบุรี 11000',
+                phone: '02-345-6789',
+                hours: 'จันทร์-เสาร์ 08:30-17:00'
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCalendar();
+            generateCarYears();
+            setupEventListeners();
+            updateStepDisplay();
+        });
+
+        function setupEventListeners() {
+            // Service selection
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const service = this.dataset.service;
+                    if (selectedServices.includes(service)) {
+                        selectedServices = selectedServices.filter(s => s !== service);
+                        this.classList.remove('border-red-600', 'bg-red-50');
+                        this.classList.add('border-gray-200');
+                    } else {
+                        selectedServices.push(service);
+                        this.classList.add('border-red-600', 'bg-red-50');
+                        this.classList.remove('border-gray-200');
+                    }
+                    updateNextButton(1);
+                });
+            });
+
+            // Branch selection
+            document.getElementById('branchSelect').addEventListener('change', function() {
+                selectedBranch = this.value;
+                updateBranchInfo();
+                updateMapPreview();
+                updateNextButton(2);
+            });
+
+            // Calendar navigation
+            document.getElementById('prevMonth').addEventListener('click', function() {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                generateCalendar();
+            });
+
+            document.getElementById('nextMonth').addEventListener('click', function() {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                generateCalendar();
+            });
+
+            // Insurance type selection
+            document.querySelectorAll('input[name="serviceType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const insuranceSelect = document.getElementById('insuranceSelect');
+                    if (this.value === 'insurance') {
+                        insuranceSelect.classList.remove('hidden');
+                    } else {
+                        insuranceSelect.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Damage reason selection
+            document.querySelectorAll('input[name="damageReason"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const otherReason = document.getElementById('otherReason');
+                    if (this.value === 'อื่นๆ') {
+                        otherReason.classList.remove('hidden');
+                    } else {
+                        otherReason.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Damage position highlighting
+            document.querySelectorAll('input[name="damagePosition"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const label = this.closest('.damage-position');
+                    if (this.checked) {
+                        label.classList.add('selected');
+                        highlightCarPart(this.value, true);
+                    } else {
+                        label.classList.remove('selected');
+                        highlightCarPart(this.value, false);
+                    }
+                });
+            });
+
+            // Form validation for step 4
+            const requiredFields = ['fullName', 'phone', 'carBrand', 'carModel', 'carYear', 'licensePlate'];
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                field.addEventListener('input', () => validateStep4());
+                field.addEventListener('change', () => validateStep4());
+            });
+            
+            document.querySelectorAll('input[name="serviceType"]').forEach(radio => {
+                radio.addEventListener('change', () => validateStep4());
+            });
+
+            // Navigation buttons
+            document.getElementById('nextStep1').addEventListener('click', () => nextStep());
+            document.getElementById('nextStep2').addEventListener('click', () => nextStep());
+            document.getElementById('nextStep3').addEventListener('click', () => nextStep());
+            document.getElementById('nextStep4').addEventListener('click', () => nextStep());
+            
+            document.getElementById('backStep2').addEventListener('click', () => previousStep());
+            document.getElementById('backStep3').addEventListener('click', () => previousStep());
+            document.getElementById('backStep4').addEventListener('click', () => previousStep());
+            document.getElementById('backStep5').addEventListener('click', () => previousStep());
+
+            // Submit booking
+            document.getElementById('submitBooking').addEventListener('click', submitBooking);
+
+            // Image upload handling
+            document.getElementById('imageUpload').addEventListener('change', function(e) {
+                handleImageUpload(e.target.files);
+            });
+
+            // Modal controls
+            document.getElementById('showQR').addEventListener('click', () => {
+                document.getElementById('qrModal').classList.remove('hidden');
+            });
+            
+            document.getElementById('closeQRModal').addEventListener('click', () => {
+                document.getElementById('qrModal').classList.add('hidden');
+            });
+            
+            document.getElementById('closeModal').addEventListener('click', () => {
+                document.getElementById('successModal').classList.add('hidden');
+                location.reload();
+            });
+        }
+
+        function generateCalendar() {
+            const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                              'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            
+            document.getElementById('currentMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+            
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const today = new Date(2025, 8, 20); // September 20, 2025
+            
+            // Empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'p-2';
+                calendarDays.appendChild(emptyDay);
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                const currentDate = new Date(currentYear, currentMonth, day);
+                const isToday = currentDate.getTime() === today.getTime();
+                const isPast = currentDate < today;
+                
+                dayElement.className = `p-1 md:p-2 text-center cursor-pointer rounded-lg transition-all duration-300 min-h-[32px] md:min-h-[40px] flex items-center justify-center text-xs md:text-sm ${
+                    isPast ? 'text-gray-400 cursor-not-allowed' : 
+                    isToday ? 'bg-red-600 text-white font-bold' : 
+                    'hover:bg-red-100 hover:text-red-600'
+                }`;
+                dayElement.textContent = day;
+                
+                if (!isPast) {
+                    dayElement.addEventListener('click', function() {
+                        if (!isPast) {
+                            document.querySelectorAll('#calendarDays > div').forEach(d => {
+                                d.classList.remove('bg-red-600', 'text-white');
+                                if (!d.classList.contains('text-gray-400')) {
+                                    d.classList.add('hover:bg-red-100', 'hover:text-red-600');
+                                }
+                            });
+                            this.classList.add('bg-red-600', 'text-white');
+                            this.classList.remove('hover:bg-red-100', 'hover:text-red-600');
+                            
+                            selectedDate = `${currentYear}-${(currentMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                            generateTimeSlots();
+                            updateNextButton(3);
+                        }
+                    });
+                }
+                
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        function generateTimeSlots() {
+            const timeSlotsContainer = document.getElementById('timeSlots');
+            timeSlotsContainer.innerHTML = '';
+            
+            if (!selectedDate) {
+                timeSlotsContainer.innerHTML = `
+                    <div class="text-center text-gray-400 col-span-2 md:col-span-3 p-6 md:p-8">
+                        <div class="text-2xl md:text-4xl mb-2">🕐</div>
+                        <p class="text-sm md:text-base">กรุณาเลือกวันที่ก่อน</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const times = [];
+            for (let hour = 8; hour < 17; hour++) {
+                times.push(`${hour.toString().padStart(2, '0')}:30`);
+                if (hour < 16) {
+                    times.push(`${(hour + 1).toString().padStart(2, '0')}:00`);
+                }
+            }
+            times.push('17:00');
+
+            times.forEach(time => {
+                const isAvailable = Math.random() > 0.3; // Mock availability
+                const slot = document.createElement('div');
+                slot.className = `time-slot p-2 text-center rounded-lg cursor-pointer transition-all duration-300 min-h-[44px] flex items-center justify-center text-sm md:text-base ${isAvailable ? 'available' : 'unavailable'}`;
+                slot.textContent = time;
+                
+                if (isAvailable) {
+                    slot.addEventListener('click', function() {
+                        document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedTime = time;
+                        updateNextButton(3);
+                    });
+                }
+                
+                timeSlotsContainer.appendChild(slot);
+            });
+        }
+
+        function updateBranchInfo() {
+            const branchInfo = document.getElementById('branchInfo');
+            const branchDetails = document.getElementById('branchDetails');
+            
+            if (selectedBranch && branchData[selectedBranch]) {
+                const branch = branchData[selectedBranch];
+                branchDetails.innerHTML = `
+                    <div><strong>ที่อยู่:</strong> ${branch.address}</div>
+                    <div><strong>โทรศัพท์:</strong> ${branch.phone}</div>
+                    <div><strong>เวลาทำการ:</strong> ${branch.hours}</div>
+                `;
+                branchInfo.classList.remove('hidden');
+            } else {
+                branchInfo.classList.add('hidden');
+            }
+        }
+
+        function updateMapPreview() {
+            const mapPreview = document.getElementById('mapPreview');
+            
+            if (selectedBranch && branchData[selectedBranch]) {
+                const branch = branchData[selectedBranch];
+                mapPreview.innerHTML = `
+                    <div class="w-full h-full bg-gradient-to-br from-green-100 to-blue-100 rounded-lg flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-20">
+                            <div class="w-full h-full bg-gradient-to-r from-green-200 via-blue-200 to-green-200"></div>
+                        </div>
+                        <div class="text-center z-10">
+                            <div class="text-4xl mb-2">📍</div>
+                            <div class="text-lg font-semibold text-gray-700">${branch.name}</div>
+                            <div class="text-sm text-gray-600 mt-2">แผนที่ตำแหน่งสาขา</div>
+                            <div class="mt-4 px-4 py-2 bg-white bg-opacity-80 rounded-lg">
+                                <div class="text-xs text-gray-600">พิกัด: 13.7563° N, 100.5018° E</div>
+                            </div>
+                        </div>
+                        <!-- Mock road lines -->
+                        <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-400 opacity-30 transform -rotate-12"></div>
+                        <div class="absolute top-1/3 left-0 w-full h-1 bg-gray-400 opacity-30 transform rotate-45"></div>
+                    </div>
+                `;
+            } else {
+                mapPreview.innerHTML = `
+                    <div class="text-center text-gray-500">
+                        <div class="text-4xl mb-2">📍</div>
+                        <p>เลือกสาขาเพื่อดูตำแหน่ง</p>
+                    </div>
+                `;
+            }
+        }
+
+        function generateCarYears() {
+            const carYearSelect = document.getElementById('carYear');
+            const currentYear = new Date().getFullYear();
+            
+            for (let year = currentYear; year >= 1990; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                carYearSelect.appendChild(option);
+            }
+        }
+
+        function highlightCarPart(position, highlight) {
+            const parts = {
+                'กระจกหน้ารถ': 'front-glass',
+                'กระจกหลังรถ': 'rear-glass',
+                'กระจกด้านคนขับ': 'left-glass',
+                'กระจกด้านผู้โดยสาร': 'right-glass'
+            };
+            
+            // Handle special cases
+            if (position === 'กระจกทุกบาน') {
+                // Highlight all glass parts
+                Object.values(parts).forEach(partId => {
+                    const element = document.getElementById(partId);
+                    if (element) {
+                        if (highlight) {
+                            element.setAttribute('fill', '#fca5a5');
+                            element.setAttribute('stroke', '#dc2626');
+                            element.setAttribute('stroke-width', '4');
+                        } else {
+                            element.setAttribute('fill', 'url(#glassGradient)');
+                            element.setAttribute('stroke', '#1e40af');
+                            element.setAttribute('stroke-width', '3');
+                        }
+                    }
+                });
+                return;
+            }
+            
+            if (position === 'กระจกหลังคา') {
+                // Highlight roof area (no specific element, but we can add visual feedback)
+                return;
+            }
+            
+            const partId = parts[position];
+            if (partId) {
+                const element = document.getElementById(partId);
+                if (element) {
+                    if (highlight) {
+                        element.setAttribute('fill', '#fca5a5');
+                        element.setAttribute('stroke', '#dc2626');
+                        element.setAttribute('stroke-width', '4');
+                    } else {
+                        element.setAttribute('fill', 'url(#glassGradient)');
+                        element.setAttribute('stroke', '#1e40af');
+                        element.setAttribute('stroke-width', '3');
+                    }
+                }
+            }
+        }
+
+        function validateStep4() {
+            const requiredFields = ['fullName', 'phone', 'carBrand', 'carModel', 'carYear', 'licensePlate'];
+            let allValid = true;
+            
+            // Check required text fields
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    allValid = false;
+                }
+            });
+            
+            // Check service type radio buttons
+            const serviceTypeSelected = document.querySelector('input[name="serviceType"]:checked');
+            if (!serviceTypeSelected) {
+                allValid = false;
+            }
+            
+            const nextButton = document.getElementById('nextStep4');
+            nextButton.disabled = !allValid;
+        }
+
+        function updateNextButton(step) {
+            const button = document.getElementById(`nextStep${step}`);
+            let isValid = false;
+            
+            switch(step) {
+                case 1:
+                    isValid = selectedServices.length > 0;
+                    break;
+                case 2:
+                    isValid = selectedBranch !== '';
+                    break;
+                case 3:
+                    isValid = selectedDate !== '' && selectedTime !== '';
+                    break;
+            }
+            
+            button.disabled = !isValid;
+        }
+
+        function updateStepDisplay() {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.add('hidden');
+            });
+            
+            // Show current step
+            document.getElementById(`step${currentStep}`).classList.remove('hidden');
+            
+            // Update step indicators
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('step-active', 'step-completed', 'step-inactive');
+                if (index + 1 < currentStep) {
+                    step.classList.add('step-completed');
+                } else if (index + 1 === currentStep) {
+                    step.classList.add('step-active');
+                } else {
+                    step.classList.add('step-inactive');
+                }
+            });
+            
+            // Update mobile step labels
+            const stepLabels = ['เลือกบริการ', 'เลือกสาขา', 'เลือกวันเวลา', 'กรอกข้อมูล', 'ยืนยันการจอง'];
+            const currentStepLabel = document.getElementById('currentStepLabel');
+            const currentStepNumber = document.getElementById('currentStepNumber');
+            
+            if (currentStepLabel && currentStepNumber) {
+                currentStepLabel.textContent = stepLabels[currentStep - 1];
+                currentStepNumber.textContent = currentStep;
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 5) {
+                currentStep++;
+                updateStepDisplay();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepDisplay();
+            }
+        }
+
+        function submitBooking() {
+            // Validate form
+            const form = document.getElementById('customerForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Get form data
+            const formData = new FormData(form);
+            const bookingData = {
+                queueNumber: 'GH' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
+                services: selectedServices,
+                branch: selectedBranch,
+                date: selectedDate,
+                time: selectedTime,
+                fullName: formData.get('fullName') || document.getElementById('fullName').value,
+                phone: formData.get('phone') || document.getElementById('phone').value,
+                carBrand: document.getElementById('carBrand').value,
+                carModel: document.getElementById('carModel').value,
+                carYear: document.getElementById('carYear').value,
+                licensePlate: document.getElementById('licensePlate').value
+            };
+
+            // Show success modal
+            showSuccessModal(bookingData);
+        }
+
+        function handleImageUpload(files) {
+            const imagePreview = document.getElementById('imagePreview');
+            
+            if (files.length > 0) {
+                imagePreview.classList.remove('hidden');
+                imagePreview.innerHTML = ''; // Clear existing previews
+                
+                Array.from(files).forEach((file, index) => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const imageContainer = document.createElement('div');
+                            imageContainer.className = 'relative group';
+                            
+                            imageContainer.innerHTML = `
+                                <div class="relative overflow-hidden rounded-lg border-2 border-gray-200 hover:border-red-400 transition-all duration-300">
+                                    <img src="${e.target.result}" alt="รูปภาพที่แนบ ${index + 1}" class="w-full h-32 object-cover">
+                                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
+                                        <button onclick="removeImage(this)" class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-red-700">
+                                            ×
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-600 truncate">${file.name}</div>
+                                <div class="text-xs text-gray-500">${(file.size / 1024).toFixed(1)} KB</div>
+                            `;
+                            
+                            imagePreview.appendChild(imageContainer);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            } else {
+                imagePreview.classList.add('hidden');
+            }
+        }
+
+        function removeImage(button) {
+            const imageContainer = button.closest('.relative.group');
+            imageContainer.remove();
+            
+            // Check if there are any images left
+            const imagePreview = document.getElementById('imagePreview');
+            if (imagePreview.children.length === 0) {
+                imagePreview.classList.add('hidden');
+            }
+        }
+
+        function showSuccessModal(data) {
+            const serviceNames = {
+                'repair': 'ซ่อมกระจกรถยนต์ (Repair)',
+                'replace': 'เปลี่ยนกระจกรถยนต์ (Replace)',
+                'recalibrate': 'ปรับเทียบระบบ ADAS (Recalibrate)',
+                'film': 'ติดตั้งฟิล์มกรองแสง (Film)'
+            };
+
+            const branchNames = {
+                'ramintra': 'สำนักงานใหญ่ รามอินทรา กม.4',
+                'srinakarin': 'สาขาศรีนครินทร์',
+                'ratchapruek': 'สาขาราชพฤกษ์',
+                'rattanathibet': 'สาขารัตนาธิเบศร์',
+                'minburi': 'สาขามีนบุรี-หนองจอก',
+                'rama2': 'สาขาพระราม 2',
+                'klongluang': 'สาขาคลองหลวง-ตลาดไท',
+                'bangsaen': 'สาขาบางแสน-ชลบุรี',
+                'rangsit': 'สาขารังสิต-ธัญบุรี คลอง7'
+            };
+
+            const detailsHTML = `
+                <div class="text-sm space-y-1">
+                    <div><strong>ลำดับคิว:</strong> ${data.queueNumber}</div>
+                    <div><strong>ชื่อ-นามสกุล:</strong> ${data.fullName}</div>
+                    <div><strong>เบอร์โทรศัพท์:</strong> ${data.phone}</div>
+                    <div><strong>รถยนต์:</strong> ${data.carBrand} ${data.carModel} ${data.carYear}</div>
+                    <div><strong>ทะเบียน:</strong> ${data.licensePlate}</div>
+                    <div><strong>สาขา:</strong> ${branchNames[data.branch]}</div>
+                    <div><strong>วันที่:</strong> ${new Date(data.date).toLocaleDateString('th-TH')}</div>
+                    <div><strong>เวลา:</strong> ${data.time}</div>
+                    <div><strong>บริการ:</strong> ${data.services.map(s => serviceNames[s]).join(', ')}</div>
+                </div>
+            `;
+
+            document.getElementById('bookingDetails').innerHTML = detailsHTML;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        // Slider functions
+        function updateSlider() {
+            const slider = document.getElementById('serviceSlider');
+            const dots = document.querySelectorAll('.slider-dot');
+            
+            if (slider) {
+                const translateX = -currentSlide * 100;
+                slider.style.transform = `translateX(${translateX}%)`;
+            }
+            
+            // Update dots
+            dots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.remove('bg-gray-300');
+                    dot.classList.add('bg-red-600');
+                } else {
+                    dot.classList.remove('bg-red-600');
+                    dot.classList.add('bg-gray-300');
+                }
+            });
+            
+            // Update navigation buttons
+            const prevButton = document.getElementById('prevService');
+            const nextButton = document.getElementById('nextService');
+            
+            if (prevButton) {
+                prevButton.style.opacity = currentSlide === 0 ? '0.5' : '1';
+                prevButton.style.pointerEvents = currentSlide === 0 ? 'none' : 'auto';
+            }
+            
+            if (nextButton) {
+                nextButton.style.opacity = currentSlide === totalSlides - 1 ? '0.5' : '1';
+                nextButton.style.pointerEvents = currentSlide === totalSlides - 1 ? 'none' : 'auto';
+            }
+        }
+
+        function updateSelectedServicesDisplay() {
+            const display = document.getElementById('selectedServicesDisplay');
+            const list = document.getElementById('selectedServicesList');
+            
+            if (selectedServices.length > 0) {
+                const serviceNames = {
+                    'repair': 'ซ่อมกระจกรถยนต์',
+                    'replace': 'เปลี่ยนกระจกรถยนต์',
+                    'recalibrate': 'ปรับเทียบระบบ ADAS',
+                    'film': 'ติดตั้งฟิล์มกรองแสง'
+                };
+                
+                const selectedNames = selectedServices.map(service => serviceNames[service]).join(', ');
+                list.textContent = selectedNames;
+                display.classList.remove('hidden');
+            } else {
+                display.classList.add('hidden');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'983fd7f561d40886',t:'MTc1ODY5MTM0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
